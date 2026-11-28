@@ -6,11 +6,13 @@
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readCollection, updateCollection } from './jsonStore.js';
 import { convertDocxToHtml } from '../utils/docxImport.js';
 
 const COLLECTION = 'templates';
-export const DOCX_DIR = path.resolve('templates-docx');
+// File location vechu path (cwd maarinaalum — e.g. Vercel — correct-ah work aagum)
+export const DOCX_DIR = fileURLToPath(new URL('../../templates-docx', import.meta.url));
 
 // Default name / icon — admin dashboard (Phase 15)-la maathalaam
 const DEFAULT_META = {
