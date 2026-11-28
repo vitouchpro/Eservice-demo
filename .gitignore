@@ -18,3 +18,4 @@ server/data/
 
 # Encrypted uploaded files
 server/storage/
+server/src/.vercel-build/

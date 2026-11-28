@@ -76,14 +76,22 @@ const BROWSER_PATHS = [
 
 let browserPromise = null;
 
+async function launchBrowser() {
+  // Vercel / Lambda: Chrome install panna mudiyaadhu — @sparticuz/chromium (serverless Chromium) use pannrom
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    const { default: chromium } = await import('@sparticuz/chromium');
+    return puppeteer.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
+  }
+  const executablePath = BROWSER_PATHS.find((p) => existsSync(p));
+  if (!executablePath) {
+    throw Object.assign(new Error('PDF needs Google Chrome or Microsoft Edge. Install one, or set CHROME_PATH in server/.env'), { status: 500, expose: true });
+  }
+  return puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+}
+
 function getBrowser() {
   if (!browserPromise) {
-    const executablePath = BROWSER_PATHS.find((p) => existsSync(p));
-    if (!executablePath) {
-      throw Object.assign(new Error('PDF needs Google Chrome or Microsoft Edge. Install one, or set CHROME_PATH in server/.env'), { status: 500, expose: true });
-    }
-    browserPromise = puppeteer
-      .launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] })
+    browserPromise = launchBrowser()
       .catch((err) => {
         browserPromise = null;
         throw err;

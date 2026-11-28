@@ -5,6 +5,8 @@ import path from 'node:path';
 
 const isProduction = process.env.NODE_ENV === 'production';
 const isTest = process.env.NODE_ENV === 'test';
+// Vercel / AWS Lambda maadhiri serverless platform-la run aagudha
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -37,8 +39,10 @@ export const env = {
   jwtExpiresIn: '7d',
 
   storage: STORAGE,
-  dataDir: path.resolve(process.env.DATA_DIR || 'data'), // local JSON files
-  filesDir: path.resolve(process.env.FILES_DIR || 'storage'), // local encrypted files & generated documents
+  // Vercel-la /tmp mattum dhaan write panna mudiyum (temporary — demo-ku mattum; real data-ku STORAGE=google)
+  dataDir: path.resolve(process.env.DATA_DIR || (isServerless ? '/tmp/data' : 'data')), // local JSON files
+  filesDir: path.resolve(process.env.FILES_DIR || (isServerless ? '/tmp/storage' : 'storage')), // local encrypted files & generated documents
+  isServerless,
 
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID,
