@@ -12,7 +12,8 @@
     "google:auth": "node scripts/googleAuth.js",
     "google:setup": "node scripts/googleSetup.js",
     "google:migrate": "node scripts/googleMigrate.js",
-    "create-admin": "node scripts/createAdmin.js"
+    "create-admin": "node scripts/createAdmin.js",
+    "build:vercel": "esbuild src/vercelHandler.js --bundle --platform=node --format=esm --target=node20 --outfile=src/.vercel-build/handler.mjs --external:puppeteer-core --external:@sparticuz/chromium --external:sharp --banner:js=\"import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);\""
   },
   "dependencies": {
     "@googleapis/drive": "^27.1.0",
@@ -36,6 +37,7 @@
     "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "nodemon": "^3.1.14"
   },
   "overrides": {
